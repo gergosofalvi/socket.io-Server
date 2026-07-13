@@ -1,114 +1,169 @@
+# Socket.IO High Availability Server with Redis
 
-# Socket.IO High Availability Server with Redis | Dockerized
-
-This project demonstrates a **high availability Socket.IO server** setup that uses **Redis** as the adapter for message synchronization between multiple instances. The included client application allows testing of the server functionality, including joining channels, sending messages, and receiving events in real-time.
+Real-time WebSocket server built with **Socket.IO** and **Redis adapter**, designed for horizontal scaling across multiple instances. Includes token-based authentication, channel-based messaging, and an HTTP endpoint for server-side event publishing.
 
 ## Features
 
-- **High Availability (HA)**: Multiple server instances can run simultaneously, ensuring reliability and scalability.
-- **Redis Integration**: Uses Redis as the backend for message synchronization across instances.
-- **Authentication**: Clients must provide a valid token to connect to the server.
-- **Channel-Based Communication**: Clients can join specific channels and send/receive messages within those channels.
-- **Real-Time Event Handling**: Events are broadcasted in real-time to all connected clients in the same channel.
+- **High availability**: Multiple server instances share state through Redis
+- **Token authentication**: Socket connections and HTTP requests require a valid token
+- **Channel-based messaging**: Clients join channels and receive targeted broadcasts
+- **HTTP API**: Send events to channels without a WebSocket client
+- **Docker ready**: Public image on GitHub Container Registry
 
-## Components
+## Docker image
 
-### Server
-
-The server is implemented in Node.js with the following key dependencies:
-- `express`: For HTTP server setup.
-- `socket.io`: For real-time communication.
-- `redis`: For message synchronization across server instances.
-- `@socket.io/redis-adapter`: For integrating Redis with Socket.IO.
-- `Dockerized`
-
-### Client
-
-A simple HTML-based, or node client allows interaction with the server:
-- Join a channel.
-- Send messages to a specific channel.
-- Receive real-time events from the server.
-
-## Setup Instructions
-
-### Prerequisites
-1. Node.js and npm installed on your system.
-2. Redis server installed and running.
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-repo/socket-io-ha-server.git
-   cd socket-io-ha-server
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Configure environment variables:
-   Create a `.env` file in the root directory and specify the following variables:
-   ```
-   NODE_ENV=production
-   REDIS_URL=redis://localhost:6379
-   REDIS_PASSWORD=your-redis-password
-   AUTH_TOKEN=your-auth-token
-   PORT=3155
-   ```
-
-4. Start the server:
-   ```bash
-   node server.js
-   ```
-
-5. (Optional) Start multiple instances for high availability:
-   ```bash
-   PORT=3156 node server.js
-   ```
-
-### Running the Client
-
-1. Open the `index.html` file in any modern web browser.
-2. Enter the channel name and click **Join Channel**.
-3. Send JSON-formatted messages to the joined channel and observe real-time updates.
-
-### Testing with Postman
-
-1. Use the WebSocket URL:
-   ```
-   ws://127.0.0.1:3155/socket.io/?token=your-auth-token&EIO=4&transport=websocket
-   ```
-2. Send the following messages:
-   - Join a channel:
-     ```json
-     ["join-channel", "test-channel"]
-     ```
-   - Send an event:
-     ```json
-     ["send-event", { "channel": "test-channel", "data": { "message": "Hello, World!" } }]
-     ```
-
-### Logging and Debugging
-
-- Use the `DEBUG` environment variable to enable detailed logs:
-  ```bash
-  DEBUG=socket.io* node server.js
-  ```
-
-## Project Structure
+Published automatically on every push to `main` / `master`:
 
 ```
-socket-io-ha-server/
-├── server.js           # Main server file
-├── index.html          # Client for testing
-├── package.json        # Node.js dependencies
-├── .env                # Environment variables
-├── README.md           # Project documentation
+ghcr.io/gergosofalvi/socket.io-server:latest
+```
+
+Pull manually:
+
+```bash
+docker pull ghcr.io/gergosofalvi/socket.io-server:latest
+```
+
+Run a single instance:
+
+```bash
+docker run --rm -p 3155:3155 \
+  -e REDIS_URL=redis://host.docker.internal:6379 \
+  -e REDIS_PASSWORD=your-redis-password \
+  -e AUTH_TOKEN=your-auth-token \
+  ghcr.io/gergosofalvi/socket.io-server:latest
+```
+
+## Quick start with Docker Compose
+
+### Production (pull public image)
+
+Uses the pre-built image from GitHub Container Registry:
+
+```bash
+docker compose up -d
+```
+
+This starts:
+
+| Service | Port | Description |
+|---------|------|-------------|
+| `redis` | 6379 | Redis backend |
+| `socketio-server01` | 3155 | Socket.IO instance #1 |
+| `socketio-server02` | 3156 | Socket.IO instance #2 |
+
+Both server instances use the same public image and share messages through Redis.
+
+### Development (build locally)
+
+Builds the image from the current repository:
+
+```bash
+docker compose -f docker-compose.dev.yml up --build
+```
+
+Use this when changing server code and testing the Docker setup locally.
+
+## Local development without Docker
+
+### Prerequisites
+
+- Node.js **24.18.0+** (see `.nvmrc`)
+- Redis server
+
+### Setup
+
+```bash
+nvm use
+npm install
+cp .env-dist .env
+# edit .env with your values
+node server.js
+```
+
+Run a second instance for HA testing:
+
+```bash
+PORT=3156 node server.js
+```
+
+## Environment variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `REDIS_URL` | yes | Redis connection URL, e.g. `redis://localhost:6379` |
+| `REDIS_PASSWORD` | yes | Redis password |
+| `AUTH_TOKEN` | yes | Token for Socket.IO auth and HTTP API |
+| `PORT` | no | Server port (default: `3155`) |
+| `NODE_ENV` | no | Environment name |
+
+## API
+
+### WebSocket (Socket.IO)
+
+Connect with token authentication:
+
+```js
+const io = require("socket.io-client");
+
+const socket = io("http://127.0.0.1:3155", {
+  auth: { token: "your-auth-token" },
+});
+```
+
+Events:
+
+| Event | Direction | Payload | Description |
+|-------|-----------|---------|-------------|
+| `join-channel` | client → server | `"channel-name"` | Join a channel |
+| `send-event` | client → server | `{ channel, data }` | Broadcast to channel |
+| `message` | server → client | `data` | Incoming channel message |
+
+Test clients are in the `test/` folder:
+
+```bash
+node test/client01.js
+node test/client02.js
+```
+
+### HTTP
+
+```http
+POST /send-event
+Authorization: Bearer your-auth-token
+Content-Type: application/json
+
+{
+  "channel": "test-channel",
+  "data": { "message": "Hello from HTTP" }
+}
+```
+
+## CI/CD
+
+GitHub Actions workflow: [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml)
+
+On push to `main` / `master` or on version tags (`v*`):
+
+1. Builds the Docker image
+2. Pushes to `ghcr.io/gergosofalvi/socket.io-server`
+3. Sets package visibility to **public**
+
+Manual trigger is also available from the **Actions** tab.
+
+## Project structure
+
+```
+socket.io-Server/
+├── server.js                 # Main server
+├── Dockerfile                # Production image
+├── docker-compose.yml        # Pull public image + Redis + 2 instances
+├── docker-compose.dev.yml    # Local build + Redis + 2 instances
+├── .github/workflows/        # CI/CD
+├── test/                     # Sample clients
+└── package.json
 ```
 
 ## License
 
-This project is licensed under the MIT License.
-
+MIT License
