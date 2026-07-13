@@ -147,9 +147,18 @@ On push to `main` / `master` or on version tags (`v*`):
 
 1. Builds the Docker image
 2. Pushes to `ghcr.io/gergosofalvi/socket.io-server`
-3. Sets package visibility to **public**
+3. Attempts to set package visibility to **public** (non-blocking)
 
 Manual trigger is also available from the **Actions** tab.
+
+### First-time setup: make the image public
+
+GHCR packages are **private by default**. GitHub often does not allow changing visibility through the API for user-owned packages, so after the first successful workflow run you may need a one-time manual step:
+
+1. Open [Package settings](https://github.com/users/gergosofalvi/packages/container/package/socket.io-server)
+2. **Package settings** → **Change visibility** → **Public**
+
+After that, `docker pull ghcr.io/gergosofalvi/socket.io-server:latest` works without authentication.
 
 ## Project structure
 
