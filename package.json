@@ -1,6 +1,6 @@
 {
   "name": "socket.io-server",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "engines": {
     "node": ">=24.18.0"
   },
@@ -25,5 +25,8 @@
   },
   "overrides": {
     "js-yaml": "4.3.1"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }
