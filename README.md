@@ -86,15 +86,36 @@ nvm use
 npm install
 cp .env-dist .env
 # edit .env with your values
-node server.js
+```
+
+Run modes:
+
+| Command | Use case |
+|---------|----------|
+| `npm run dev` | Local development — Node `--watch` restarts on file changes |
+| `npm start` | One-shot process (foreground) |
+| `npm run pm2:start` | Production-style process manager — restart on crash, timestamped file logs in `logs/` |
+| `npm run pm2:logs` | Tail PM2 logs |
+| `npm run pm2:stop` | Stop the PM2 app |
+
+```bash
+npm run dev
+# or
+npm start
+# or
+npm run pm2:start
+npm run pm2:logs
 ```
 
 Second instance for HA testing:
 
 ```bash
-PORT=3156 node server.js
+PORT=3156 npm start
+# or with PM2:
+PORT=3156 npx pm2 start ecosystem.config.cjs --name socket.io-server-3156
 ```
 
+PM2 config: [`ecosystem.config.cjs`](ecosystem.config.cjs). The Docker image runs with **`pm2-runtime`** (container-friendly process manager). Prefer **Docker Compose** for multi-node HA; use `npm run pm2:start` on a bare host/VPS without containers.
 ## Environment variables
 
 | Variable | Required | Description |
@@ -194,6 +215,7 @@ On push to `main` / `master` or on version tags (`v*`):
 ```
 socket.io-Server/
 ├── server.js                 # Main server
+├── ecosystem.config.cjs      # PM2 process + log config
 ├── Dockerfile                # Production image
 ├── docker-compose.yml        # Pull public image + Redis + 2 instances
 ├── docker-compose.dev.yml    # Local build + Redis + 2 instances
