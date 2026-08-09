@@ -4,7 +4,6 @@ node_modules
 .env
 .env.*
 !.env-dist
-test
 *.md
 docker-compose*.yml
 .DS_Store

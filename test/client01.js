@@ -47,8 +47,9 @@ function promptUser() {
                     socket.emit("send-event", {
                         channel: channel,
                         data: { message: message },
+                        socketId: socket.id,
                     });
-                    console.log(`Message sent to channel ${channel}: ${message}`);
+                    console.log(`Message sent to channel ${channel}: ${message} (excluded self)`);
                     promptUser();
                 });
             });

@@ -1,9 +1,21 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const { createAdapter } = require('@socket.io/redis-adapter');
 const { createClient } = require('redis');
+
+// Enabled by default; set EXCEPT_SOCKET_ID=false for original broadcast-to-all behavior
+function isEnvFlagEnabled(name, defaultValue = true) {
+    const raw = process.env[name];
+    if (raw === undefined || String(raw).trim() === '') {
+        return defaultValue;
+    }
+    return !['0', 'false', 'no', 'off'].includes(String(raw).trim().toLowerCase());
+}
+
+const exceptSocketIdEnabled = isEnvFlagEnabled('EXCEPT_SOCKET_ID', true);
 
 const app = express();
 const server = http.createServer(app);
@@ -28,6 +40,18 @@ const subClient = pubClient.duplicate();
     });
 
     app.use(express.json());
+    app.use(express.static(path.join(__dirname, 'test')));
+
+    // Broadcast to a channel; optionally exclude a socket by id
+    function emitToChannel(channel, data, socketId) {
+        const excludeId = exceptSocketIdEnabled
+            ? (typeof socketId === 'string' ? socketId.trim() : socketId)
+            : null;
+        const target = excludeId
+            ? io.to(channel).except(excludeId)
+            : io.to(channel);
+        target.emit('message', data);
+    }
 
     // Middleware for authentication
     io.use((socket, next) => {
@@ -48,9 +72,11 @@ const subClient = pubClient.duplicate();
         });
 
         // Send event to a specific channel
-        socket.on('send-event', ({ channel, data }) => {
-            io.to(channel).emit('message', data);
-            //console.log(`Message sent to ${channel}:`);
+        socket.on('send-event', ({ channel, data, socketId }) => {
+            if (!channel || data === undefined) {
+                return;
+            }
+            emitToChannel(channel, data, socketId);
         });
 
         // Handle disconnection
@@ -72,14 +98,13 @@ const subClient = pubClient.duplicate();
             return res.status(401).json({ error: 'Invalid token' });
         }
 
-        const { channel, data } = req.body;
+        const { channel, data, socketId } = req.body;
 
-        if (!channel || !data) {
+        if (!channel || data === undefined) {
             return res.status(400).json({ error: 'Missing channel or data' });
         }
 
-        io.to(channel).emit('message', data);
-        //console.log(`Message sent to channel ${channel}:`);
+        emitToChannel(channel, data, socketId);
         return res.status(200).json({ success: true, message: 'Message sent' });
     });
 
@@ -87,5 +112,6 @@ const subClient = pubClient.duplicate();
     const PORT = process.env.PORT || 3155;
     server.listen(PORT, () => {
         console.log(`Server running on port ${PORT}`);
+        console.log(`EXCEPT_SOCKET_ID: ${exceptSocketIdEnabled ? 'enabled' : 'disabled'}`);
     });
 })();

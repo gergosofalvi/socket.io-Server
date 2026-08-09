@@ -20,6 +20,7 @@ services:
       REDIS_PASSWORD: mysecurepassword
       AUTH_TOKEN: your-auth-token
       PORT: "3155"
+      EXCEPT_SOCKET_ID: "true"
     depends_on:
       - redis
     restart: unless-stopped
@@ -37,6 +38,7 @@ services:
       REDIS_PASSWORD: mysecurepassword
       AUTH_TOKEN: your-auth-token
       PORT: "3155"
+      EXCEPT_SOCKET_ID: "true"
     depends_on:
       - redis
     restart: unless-stopped

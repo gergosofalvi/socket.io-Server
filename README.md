@@ -1,13 +1,35 @@
 # Socket.IO High Availability Server with Redis
 
-Real-time WebSocket server built with **Socket.IO** and **Redis adapter**, designed for horizontal scaling across multiple instances. Includes token-based authentication, channel-based messaging, and an HTTP endpoint for server-side event publishing.
+Public, ready-to-run real-time WebSocket server built with **Socket.IO** and the **Redis adapter**. Use it as a high-availability cluster (multiple nodes + Redis) or as a single-node Socket.IO backend for any project that needs channel-based messaging and an HTTP publish API.
+
+## Download / install
+
+| Source | URL |
+|--------|-----|
+| **GitHub repository** | https://github.com/gergosofalvi/socket.io-Server |
+| **Docker image (GHCR)** | `ghcr.io/gergosofalvi/socket.io-server:latest` |
+
+Clone from source:
+
+```bash
+git clone https://github.com/gergosofalvi/socket.io-Server.git
+cd socket.io-Server
+```
+
+Or pull the public image:
+
+```bash
+docker pull ghcr.io/gergosofalvi/socket.io-server:latest
+```
 
 ## Features
 
-- **High availability**: Multiple server instances share state through Redis
+- **High availability or single node**: Scale horizontally with Redis, or run one instance
 - **Token authentication**: Socket connections and HTTP requests require a valid token
 - **Channel-based messaging**: Clients join channels and receive targeted broadcasts
-- **HTTP API**: Send events to channels without a WebSocket client
+- **Sender exclusion**: Optional `socketId` on `send-event` skips that client via Socket.IO `except`
+- **HTTP API**: Publish events to channels without a WebSocket client
+- **Browser test hub**: Open two clients from one page to verify HA and exclude behavior
 - **Docker ready**: Public image on GitHub Container Registry
 
 ## Docker image
@@ -16,12 +38,6 @@ Published automatically on every push to `main` / `master`:
 
 ```
 ghcr.io/gergosofalvi/socket.io-server:latest
-```
-
-Pull manually:
-
-```bash
-docker pull ghcr.io/gergosofalvi/socket.io-server:latest
 ```
 
 Run a single instance:
@@ -38,13 +54,9 @@ docker run --rm -p 3155:3155 \
 
 ### Production (pull public image)
 
-Uses the pre-built image from GitHub Container Registry:
-
 ```bash
 docker compose up -d
 ```
-
-This starts:
 
 | Service | Port | Description |
 |---------|------|-------------|
@@ -52,17 +64,13 @@ This starts:
 | `socketio-server01` | 3155 | Socket.IO instance #1 |
 | `socketio-server02` | 3156 | Socket.IO instance #2 |
 
-Both server instances use the same public image and share messages through Redis.
+Both instances share messages through Redis.
 
 ### Development (build locally)
-
-Builds the image from the current repository:
 
 ```bash
 docker compose -f docker-compose.dev.yml up --build
 ```
-
-Use this when changing server code and testing the Docker setup locally.
 
 ## Local development without Docker
 
@@ -81,7 +89,7 @@ cp .env-dist .env
 node server.js
 ```
 
-Run a second instance for HA testing:
+Second instance for HA testing:
 
 ```bash
 PORT=3156 node server.js
@@ -96,12 +104,11 @@ PORT=3156 node server.js
 | `AUTH_TOKEN` | yes | Token for Socket.IO auth and HTTP API |
 | `PORT` | no | Server port (default: `3155`) |
 | `NODE_ENV` | no | Environment name |
+| `EXCEPT_SOCKET_ID` | no | When `true` (default if unset), honor optional `socketId` on `send-event` and skip that client. Set to `false` for original broadcast-to-all behavior |
 
 ## API
 
 ### WebSocket (Socket.IO)
-
-Connect with token authentication:
 
 ```js
 const io = require("socket.io-client");
@@ -116,14 +123,17 @@ Events:
 | Event | Direction | Payload | Description |
 |-------|-----------|---------|-------------|
 | `join-channel` | client → server | `"channel-name"` | Join a channel |
-| `send-event` | client → server | `{ channel, data }` | Broadcast to channel |
+| `send-event` | client → server | `{ channel, data, socketId? }` | Broadcast to channel; if `socketId` is non-empty, that socket is excluded |
 | `message` | server → client | `data` | Incoming channel message |
 
-Test clients are in the `test/` folder:
+Example with sender exclusion:
 
-```bash
-node test/client01.js
-node test/client02.js
+```js
+socket.emit("send-event", {
+  channel: "test-channel",
+  data: { message: "Hello" },
+  socketId: socket.id, // omit or leave empty to include everyone
+});
 ```
 
 ### HTTP
@@ -135,8 +145,33 @@ Content-Type: application/json
 
 {
   "channel": "test-channel",
-  "data": { "message": "Hello from HTTP" }
+  "data": { "message": "Hello from HTTP" },
+  "socketId": "optional-socket-id-to-exclude"
 }
+```
+
+If `socketId` is missing or empty, the event is delivered to every socket in the channel. If set and `EXCEPT_SOCKET_ID` is enabled (default), the server uses `io.to(channel).except(socketId).emit(...)`. Set `EXCEPT_SOCKET_ID=false` to ignore `socketId` and always broadcast to everyone (original factory behavior).
+
+## Browser test hub
+
+With the server running, open:
+
+```
+http://localhost:3155/
+```
+
+The hub (`test/index.html`) explains what you can test and opens **Client 01** (port `3155`) and **Client 02** (port `3156`) in new windows. From each client you can:
+
+- Connect with a token and join a channel
+- Send over WebSocket or `POST /send-event`
+- Toggle **exclude my socketId** to verify sender exclusion
+- Confirm HA: message sent on instance A appears on instance B
+
+CLI clients remain available:
+
+```bash
+node test/client01.js
+node test/client02.js
 ```
 
 ## CI/CD
@@ -149,16 +184,10 @@ On push to `main` / `master` or on version tags (`v*`):
 2. Pushes to `ghcr.io/gergosofalvi/socket.io-server`
 3. Attempts to set package visibility to **public** (non-blocking)
 
-Manual trigger is also available from the **Actions** tab.
-
 ### First-time setup: make the image public
-
-GHCR packages are **private by default**. GitHub often does not allow changing visibility through the API for user-owned packages, so after the first successful workflow run you may need a one-time manual step:
 
 1. Open [Package settings](https://github.com/users/gergosofalvi/packages/container/package/socket.io-server)
 2. **Package settings** → **Change visibility** → **Public**
-
-After that, `docker pull ghcr.io/gergosofalvi/socket.io-server:latest` works without authentication.
 
 ## Project structure
 
@@ -169,7 +198,12 @@ socket.io-Server/
 ├── docker-compose.yml        # Pull public image + Redis + 2 instances
 ├── docker-compose.dev.yml    # Local build + Redis + 2 instances
 ├── .github/workflows/        # CI/CD
-├── test/                     # Sample clients
+├── test/
+│   ├── index.html            # Test hub (served at /)
+│   ├── test01.html           # Browser client → :3155
+│   ├── test02.html           # Browser client → :3156
+│   ├── client01.js           # CLI client
+│   └── client02.js           # CLI client
 └── package.json
 ```
 

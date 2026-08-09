@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket.IO Server — Test Hub</title>
+    <style>
+        :root {
+            --bg: #0f1419;
+            --panel: #1a2332;
+            --text: #e7ecf3;
+            --muted: #8b9bb4;
+            --accent: #3d8bfd;
+            --accent-2: #2dd4bf;
+            --border: #2a3648;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            background:
+                radial-gradient(ellipse at top left, #1a2a44 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, #132a28 0%, transparent 45%),
+                var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+        }
+        .wrap {
+            width: 100%;
+            max-width: 720px;
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 1.75rem;
+            font-weight: 650;
+            letter-spacing: -0.02em;
+        }
+        .lead {
+            margin: 0 0 28px;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 1.02rem;
+        }
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 16px;
+        }
+        .panel h2 {
+            margin: 0 0 12px;
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+        ul {
+            margin: 0;
+            padding-left: 1.2rem;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+        ul strong { color: var(--text); font-weight: 600; }
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        a.btn {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-decoration: none;
+            color: var(--text);
+            background: linear-gradient(180deg, #243044, #1c2636);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px 16px;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+        a.btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+        a.btn .label {
+            font-weight: 650;
+            font-size: 1.05rem;
+        }
+        a.btn .meta {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        a.btn.client01 .label { color: var(--accent); }
+        a.btn.client02 .label { color: var(--accent-2); }
+        .hint {
+            margin-top: 18px;
+            font-size: 0.9rem;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.88em;
+            background: #0c1018;
+            padding: 1px 6px;
+            border-radius: 4px;
+            color: #c8d6ea;
+        }
+        @media (max-width: 560px) {
+            .actions { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1>Socket.IO Server — Test Hub</h1>
+        <p class="lead">
+            Open the two browser clients below in separate windows to exercise
+            channel messaging across one or two server instances.
+        </p>
+
+        <div class="panel">
+            <h2>What you can test</h2>
+            <ul>
+                <li><strong>Connect / authenticate</strong> — token-based Socket.IO handshake</li>
+                <li><strong>Join a channel</strong> — room-based subscriptions</li>
+                <li><strong>Broadcast messages</strong> — WebSocket <code>send-event</code> to a channel</li>
+                <li><strong>Exclude sender</strong> — optional <code>socketId</code> so that client is skipped via <code>except</code></li>
+                <li><strong>HTTP publish</strong> — <code>POST /send-event</code> with optional <code>socketId</code></li>
+                <li><strong>Multi-instance HA</strong> — Client 01 → port <code>3155</code>, Client 02 → port <code>3156</code> (Redis adapter)</li>
+            </ul>
+        </div>
+
+        <div class="actions">
+            <a class="btn client01" href="test01.html" target="_blank" rel="noopener">
+                <span class="label">Open Client 01</span>
+                <span class="meta">Instance A · http://localhost:3155</span>
+            </a>
+            <a class="btn client02" href="test02.html" target="_blank" rel="noopener">
+                <span class="label">Open Client 02</span>
+                <span class="meta">Instance B · http://localhost:3156</span>
+            </a>
+        </div>
+
+        <p class="hint">
+            Start the stack first (<code>docker compose up -d</code> or local Node + Redis).
+            If you open this hub from a running server, use
+            <code>http://localhost:3155/</code>.
+            Use the same channel name in both windows, then send from one and watch the other.
+        </p>
+    </div>
+</body>
+</html>
