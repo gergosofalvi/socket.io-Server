@@ -2,7 +2,7 @@ apiVersion: v2
 name: socket-io-server
 description: High-availability Socket.IO server with Redis adapter
 type: application
-version: 1.0.1
+version: 1.0.2
 appVersion: "3.2.1"
 keywords:
   - socket.io
