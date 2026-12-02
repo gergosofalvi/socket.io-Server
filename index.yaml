@@ -16,6 +16,7 @@ entries:
     apiVersion: v2
     appVersion: 3.2.1
     created: "2026-12-02T14:12:55.93199751Z"
+    kubeVersion: '>=1.25.0-0'
     description: High-availability Socket.IO server with Redis adapter
     digest: 6516e7a1a301771de3ed9d2fceb7c5247f467a6d798a83e52d1fd3bb70b53520
     home: https://github.com/gergosofalvi/socket.io-Server
