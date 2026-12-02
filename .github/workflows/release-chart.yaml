@@ -125,7 +125,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/chart-package
           if [ "$SIGNED" = "true" ]; then
-            helm package --sign --key admin@dev0ps.app --keyring "$HOME/.gnupg/secring.gpg" ./chart -d /tmp/chart-package
+            helm package --sign --key hello@geri.app --keyring "$HOME/.gnupg/secring.gpg" ./chart -d /tmp/chart-package
           else
             helm package ./chart -d /tmp/chart-package
           fi
@@ -172,6 +172,7 @@ jobs:
             cp /tmp/chart-package/*.prov .
           fi
           cp /tmp/chart-package/artifacthub-repo.yml /tmp/chart-package/README.md /tmp/chart-package/pgp-public-key.asc /tmp/chart-package/index.html .
+          touch .nojekyll
 
           if [ -f index.yaml ]; then
             helm repo index . --url "${REPO_URL}/" --merge index.yaml

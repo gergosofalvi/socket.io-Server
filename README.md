@@ -273,10 +273,12 @@ Chart tags use `chart-v*` so they do not trigger the Docker workflow.
 
 ### First-time setup: GitHub Pages Helm repo
 
-1. Add repository secret `HELM_GPG_PRIVATE_KEY` (same key as the TeamSpeak chart) to sign packages. The chart still publishes unsigned if the secret is missing.
-2. Push to `main` / `master` (or run **Release Chart**). The workflow creates the `gh-pages` branch.
-3. Repo **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, branch **`gh-pages`**, folder **`/`**.
-4. Install from `https://gergosofalvi.github.io/socket.io-Server/`.
+Artifact Hub and `helm repo add` both fetch `index.yaml` from the Pages URL. That file lives on the **`gh-pages`** branch. If Pages is set to `main`, `https://gergosofalvi.github.io/socket.io-Server/index.yaml` returns 404 and Artifact Hub reports *not a valid Helm repository*.
+
+1. Add repository secret `HELM_GPG_PRIVATE_KEY` with the armored private key that matches `pgp-public-key.asc` (uid `hello@geri.app`). The chart still publishes unsigned if the secret is missing.
+2. Push to `main` / `master` (or run **Release Chart**). The workflow publishes packages to `gh-pages`.
+3. Repo **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, branch **`gh-pages`**, folder **`/`** (not `main`).
+4. Confirm `https://gergosofalvi.github.io/socket.io-Server/index.yaml` returns YAML, then add the repo in Artifact Hub.
 
 ### First-time setup: make the image public
 
