@@ -131,7 +131,6 @@ jobs:
           fi
 
           cp artifacthub-repo.yml pgp-public-key.asc /tmp/chart-package/
-          cp chart/README.md /tmp/chart-package/README.md
 
           cat > /tmp/chart-package/index.html <<EOF
           <!DOCTYPE html>
@@ -171,7 +170,8 @@ jobs:
           if ls /tmp/chart-package/*.prov >/dev/null 2>&1; then
             cp /tmp/chart-package/*.prov .
           fi
-          cp /tmp/chart-package/artifacthub-repo.yml /tmp/chart-package/README.md /tmp/chart-package/pgp-public-key.asc /tmp/chart-package/index.html .
+          cp /tmp/chart-package/artifacthub-repo.yml /tmp/chart-package/pgp-public-key.asc /tmp/chart-package/index.html .
+          rm -f README.md
           touch .nojekyll
 
           if [ -f index.yaml ]; then
