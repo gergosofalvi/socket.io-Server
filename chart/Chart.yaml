@@ -18,8 +18,13 @@ maintainers:
     email: hello@geri.app
 annotations:
   artifacthub.io/license: MIT
+  artifacthub.io/signKey: |
+    fingerprint: BB3683AE03871F586599A53E3266DF2739BE8939
+    url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
   artifacthub.io/links: |
     - name: Source
       url: https://github.com/gergosofalvi/socket.io-Server
+    - name: Helm repository
+      url: https://gergosofalvi.github.io/socket.io-Server/
     - name: Docker image
       url: https://github.com/gergosofalvi/socket.io-Server/pkgs/container/socket.io-server

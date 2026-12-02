@@ -1,0 +1,188 @@
+name: Release Chart
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "chart/**"
+      - "artifacthub-repo.yml"
+      - "pgp-public-key.asc"
+      - ".github/workflows/release-chart.yaml"
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Version bump type"
+        required: true
+        default: "patch"
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+
+concurrency:
+  group: release-chart
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Bump Version, Tag and Push
+        id: bump
+        run: |
+          set -euo pipefail
+          chart_file="chart/Chart.yaml"
+          current_version=$(grep '^version:' "$chart_file" | awk '{print $2}')
+          previous_version=""
+          if git cat-file -e "HEAD~1:${chart_file}" 2>/dev/null; then
+            previous_version=$(git show "HEAD~1:${chart_file}" | grep '^version:' | awk '{print $2}')
+          fi
+
+          echo "Current version: $current_version"
+          echo "Previous version: ${previous_version:-<none>}"
+
+          BUMP_TYPE="${{ inputs.bump }}"
+          new_version="$current_version"
+
+          if [ -n "$BUMP_TYPE" ]; then
+            IFS='.' read -r major minor patch <<< "$current_version"
+            if [ "$BUMP_TYPE" = "major" ]; then
+              major=$((major + 1)); minor=0; patch=0
+            elif [ "$BUMP_TYPE" = "minor" ]; then
+              minor=$((minor + 1)); patch=0
+            else
+              patch=$((patch + 1))
+            fi
+            new_version="$major.$minor.$patch"
+          elif [ -z "$previous_version" ]; then
+            echo "First chart release, keeping $new_version"
+          elif [ "$current_version" != "$previous_version" ]; then
+            echo "Chart version already set to $new_version, skipping bump"
+          else
+            IFS='.' read -r major minor patch <<< "$current_version"
+            patch=$((patch + 1))
+            new_version="$major.$minor.$patch"
+          fi
+
+          echo "Release version: $new_version"
+
+          if [ "$new_version" != "$current_version" ]; then
+            sed -i "s/^version: .*/version: $new_version/" "$chart_file"
+            git add "$chart_file"
+            git commit -m "Bump chart version to $new_version [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+          tag="chart-v$new_version"
+          if git rev-parse "$tag" >/dev/null 2>&1; then
+            echo "Tag $tag already exists"
+          else
+            git tag "$tag"
+            git push origin "$tag"
+          fi
+
+          echo "version=$new_version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+
+      - name: Import chart signing key
+        id: signing
+        env:
+          HELM_GPG_PRIVATE_KEY: ${{ secrets.HELM_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HELM_GPG_PRIVATE_KEY:-}" ]; then
+            echo "HELM_GPG_PRIVATE_KEY is not set; publishing an unsigned chart."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gpg --batch --import <<< "$HELM_GPG_PRIVATE_KEY"
+          gpg --export-secret-keys > "$HOME/.gnupg/secring.gpg"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Package and Publish to GitHub Pages
+        env:
+          REPO_URL: https://gergosofalvi.github.io/socket.io-Server
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/chart-package
+          if [ "$SIGNED" = "true" ]; then
+            helm package --sign --key admin@dev0ps.app --keyring "$HOME/.gnupg/secring.gpg" ./chart -d /tmp/chart-package
+          else
+            helm package ./chart -d /tmp/chart-package
+          fi
+
+          cp artifacthub-repo.yml pgp-public-key.asc /tmp/chart-package/
+          cp chart/README.md /tmp/chart-package/README.md
+
+          cat > /tmp/chart-package/index.html <<EOF
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <title>socket-io-server Helm repository</title>
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+              body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
+              pre { background: #0f1419; color: #e7ecf3; padding: 16px; border-radius: 8px; overflow: auto; }
+              code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+            </style>
+          </head>
+          <body>
+            <h1>socket-io-server Helm repository</h1>
+            <p>Install the high-availability Socket.IO server chart from this GitHub Pages repo.</p>
+            <pre>helm repo add socket-io-server ${REPO_URL}/
+          helm repo update
+          helm install socketio socket-io-server/socket-io-server \\
+            --namespace socketio \\
+            --create-namespace</pre>
+            <p>Source: <a href="https://github.com/gergosofalvi/socket.io-Server">github.com/gergosofalvi/socket.io-Server</a></p>
+          </body>
+          </html>
+          EOF
+
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git fetch origin gh-pages
+            git checkout gh-pages
+          else
+            git checkout --orphan gh-pages
+            find . -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          fi
+
+          cp /tmp/chart-package/*.tgz .
+          if ls /tmp/chart-package/*.prov >/dev/null 2>&1; then
+            cp /tmp/chart-package/*.prov .
+          fi
+          cp /tmp/chart-package/artifacthub-repo.yml /tmp/chart-package/README.md /tmp/chart-package/pgp-public-key.asc /tmp/chart-package/index.html .
+
+          if [ -f index.yaml ]; then
+            helm repo index . --url "${REPO_URL}/" --merge index.yaml
+          else
+            helm repo index . --url "${REPO_URL}/"
+          fi
+
+          git add .
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Release chart ${{ steps.bump.outputs.version }}"
+            git push origin gh-pages
+          fi

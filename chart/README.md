@@ -4,6 +4,8 @@
 
 Helm chart for the [Socket.IO high-availability server](https://github.com/gergosofalvi/socket.io-Server). It runs two Socket.IO replicas by default, deploys Redis for the adapter, generates `AUTH_TOKEN` and `REDIS_PASSWORD` on first install, and exposes HTTP plus WebSocket on port `3155`.
 
+Helm repository: `https://gergosofalvi.github.io/socket.io-Server/`
+
 Image: `ghcr.io/gergosofalvi/socket.io-server:3.2.1`.
 
 ## Prerequisites
@@ -14,7 +16,18 @@ Image: `ghcr.io/gergosofalvi/socket.io-server:3.2.1`.
 
 ## Install
 
-From this repository:
+From GitHub Pages (published Helm repo):
+
+```bash
+helm repo add socket-io-server https://gergosofalvi.github.io/socket.io-Server/
+helm repo update
+
+helm install socketio socket-io-server/socket-io-server \
+  --namespace socketio \
+  --create-namespace
+```
+
+From this repository (local chart):
 
 ```bash
 helm install socketio ./chart \
@@ -88,7 +101,7 @@ ingress:
 ```
 
 ```bash
-helm install socketio ./chart \
+helm install socketio socket-io-server/socket-io-server \
   --namespace socketio \
   --create-namespace \
   -f values-socketio.yaml
@@ -97,7 +110,7 @@ helm install socketio ./chart \
 Upgrade with the same file:
 
 ```bash
-helm upgrade socketio ./chart \
+helm upgrade socketio socket-io-server/socket-io-server \
   --namespace socketio \
   -f values-socketio.yaml
 ```

@@ -8,6 +8,7 @@ Public, ready-to-run real-time WebSocket server built with **Socket.IO** and the
 |--------|-----|
 | **GitHub repository** | https://github.com/gergosofalvi/socket.io-Server |
 | **Docker image (GHCR)** | `ghcr.io/gergosofalvi/socket.io-server:latest` |
+| **Helm repository** | https://gergosofalvi.github.io/socket.io-Server/ |
 
 Clone from source:
 
@@ -75,7 +76,22 @@ docker compose -f docker-compose.dev.yml up --build
 
 ## Kubernetes (Helm)
 
-Chart: [`chart/`](chart/). Default install is two Socket.IO replicas plus Redis, matching Compose HA.
+Chart: [`chart/`](chart/). Published Helm repo (GitHub Pages):
+
+```
+https://gergosofalvi.github.io/socket.io-Server/
+```
+
+```bash
+helm repo add socket-io-server https://gergosofalvi.github.io/socket.io-Server/
+helm repo update
+
+helm install socketio socket-io-server/socket-io-server \
+  --namespace socketio \
+  --create-namespace
+```
+
+Local chart (this repository):
 
 ```bash
 helm install socketio ./chart \
@@ -239,13 +255,28 @@ node test/client02.js
 
 ## CI/CD
 
-GitHub Actions workflow: [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml)
+GitHub Actions workflows:
 
-On push to `main` / `master` or on version tags (`v*`):
+| Workflow | Trigger | What it does |
+|----------|---------|--------------|
+| [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) | push to `main` / `master` or tag `v*` | Build and push `ghcr.io/gergosofalvi/socket.io-server` |
+| [`.github/workflows/release-chart.yaml`](.github/workflows/release-chart.yaml) | changes under `chart/` or manual dispatch | Package the Helm chart and publish it to GitHub Pages |
+| [`.github/workflows/helm-lint.yml`](.github/workflows/helm-lint.yml) | pull requests / chart changes | `helm lint` and template render |
+
+On Docker publish:
 
 1. Builds the Docker image
 2. Pushes to `ghcr.io/gergosofalvi/socket.io-server`
 3. Attempts to set package visibility to **public** (non-blocking)
+
+Chart tags use `chart-v*` so they do not trigger the Docker workflow.
+
+### First-time setup: GitHub Pages Helm repo
+
+1. Add repository secret `HELM_GPG_PRIVATE_KEY` (same key as the TeamSpeak chart) to sign packages. The chart still publishes unsigned if the secret is missing.
+2. Push to `main` / `master` (or run **Release Chart**). The workflow creates the `gh-pages` branch.
+3. Repo **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, branch **`gh-pages`**, folder **`/`**.
+4. Install from `https://gergosofalvi.github.io/socket.io-Server/`.
 
 ### First-time setup: make the image public
 
@@ -262,7 +293,9 @@ socket.io-Server/
 ├── docker-compose.yml        # Pull public image + Redis + 2 instances
 ├── docker-compose.dev.yml    # Local build + Redis + 2 instances
 ├── chart/                    # Helm chart (Socket.IO + Redis)
-├── .github/workflows/        # CI/CD
+├── artifacthub-repo.yml      # Artifact Hub repo metadata
+├── pgp-public-key.asc        # Chart signing public key
+├── .github/workflows/        # CI/CD (Docker image + Helm Pages)
 ├── test/
 │   ├── index.html            # Test hub (served at /)
 │   ├── test01.html           # Browser client → :3155
