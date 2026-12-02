@@ -3,7 +3,6 @@ entries:
   socket-io-server:
   - annotations:
       artifacthub.io/license: MIT
-      artifacthub.io/prerelease: "false"
       artifacthub.io/links: |
         - name: Source
           url: https://github.com/gergosofalvi/socket.io-Server
@@ -16,7 +15,42 @@ entries:
         url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
     apiVersion: v2
     appVersion: 3.2.1
-    created: "2026-12-02T14:17:17.498037397Z"
+    created: "2026-12-02T14:26:19.457388142Z"
+    description: High-availability Socket.IO server with Redis adapter
+    digest: ba58be104bc9bbeb82c1e1387fe68f9f58214946dd685d845593ed64a91d37c1
+    home: https://github.com/gergosofalvi/socket.io-Server
+    icon: https://socket.io/images/logo.svg
+    keywords:
+    - socket.io
+    - websocket
+    - realtime
+    - redis
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - email: hello@geri.app
+      name: gergosofalvi
+    name: socket-io-server
+    sources:
+    - https://github.com/gergosofalvi/socket.io-Server
+    type: application
+    urls:
+    - https://gergosofalvi.github.io/socket.io-Server/socket-io-server-1.0.5.tgz
+    version: 1.0.5
+  - annotations:
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Source
+          url: https://github.com/gergosofalvi/socket.io-Server
+        - name: Helm repository
+          url: https://gergosofalvi.github.io/socket.io-Server/
+        - name: Docker image
+          url: https://github.com/gergosofalvi/socket.io-Server/pkgs/container/socket.io-server
+      artifacthub.io/signKey: |
+        fingerprint: 8325B7A01F0B8227ADC4583307A4829164D47AFE
+        url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
+    apiVersion: v2
+    appVersion: 3.2.1
+    created: "2026-12-02T14:26:19.456044184Z"
     description: High-availability Socket.IO server with Redis adapter
     digest: 4f8297ba0e4fddf4d087e3f784bb5e3bf8ed37cbed78743312b6ddf74acc0b02
     home: https://github.com/gergosofalvi/socket.io-Server
@@ -51,7 +85,7 @@ entries:
         url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
     apiVersion: v2
     appVersion: 3.2.1
-    created: "2026-12-02T14:17:17.497374843Z"
+    created: "2026-12-02T14:26:19.455263226Z"
     description: High-availability Socket.IO server with Redis adapter
     digest: 6516e7a1a301771de3ed9d2fceb7c5247f467a6d798a83e52d1fd3bb70b53520
     home: https://github.com/gergosofalvi/socket.io-Server
@@ -85,7 +119,7 @@ entries:
         url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
     apiVersion: v2
     appVersion: 3.2.1
-    created: "2026-12-02T14:17:17.496701964Z"
+    created: "2026-12-02T14:26:19.454559163Z"
     description: High-availability Socket.IO server with Redis adapter
     digest: b49374875f858ddc942a22f45c2f25e4558ae94dd8c6c086b14011cba7a9c0af
     home: https://github.com/gergosofalvi/socket.io-Server
@@ -119,7 +153,7 @@ entries:
         url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
     apiVersion: v2
     appVersion: 3.2.1
-    created: "2026-12-02T14:17:17.496104017Z"
+    created: "2026-12-02T14:26:19.453834388Z"
     description: High-availability Socket.IO server with Redis adapter
     digest: d41206099817d8a526a559dbe305d54171f448881eb42b922f23148a7975a07e
     home: https://github.com/gergosofalvi/socket.io-Server
@@ -139,4 +173,4 @@ entries:
     urls:
     - https://gergosofalvi.github.io/socket.io-Server/socket-io-server-1.0.1.tgz
     version: 1.0.1
-generated: "2026-12-02T14:17:17.495241586Z"
+generated: "2026-12-02T14:26:19.453038479Z"

@@ -1,0 +1,56 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+annotations:
+  artifacthub.io/license: MIT
+  artifacthub.io/links: |
+    - name: Source
+      url: https://github.com/gergosofalvi/socket.io-Server
+    - name: Helm repository
+      url: https://gergosofalvi.github.io/socket.io-Server/
+    - name: Docker image
+      url: https://github.com/gergosofalvi/socket.io-Server/pkgs/container/socket.io-server
+  artifacthub.io/signKey: |
+    fingerprint: 8325B7A01F0B8227ADC4583307A4829164D47AFE
+    url: https://raw.githubusercontent.com/gergosofalvi/socket.io-Server/main/pgp-public-key.asc
+apiVersion: v2
+appVersion: 3.2.1
+description: High-availability Socket.IO server with Redis adapter
+home: https://github.com/gergosofalvi/socket.io-Server
+icon: https://socket.io/images/logo.svg
+keywords:
+- - socket.io
+- - websocket
+- - realtime
+- - redis
+kubeVersion: '>=1.25.0-0'
+maintainers:
+- - email: hello@geri.app
+  name: gergosofalvi
+name: socket-io-server
+sources:
+- - https://github.com/gergosofalvi/socket.io-Server
+type: application
+version: 1.0.5
+
+...
+files:
+  socket-io-server-1.0.5.tgz: sha256:ba58be104bc9bbeb82c1e1387fe68f9f58214946dd685d845593ed64a91d37c1
+
+-----BEGIN PGP SIGNATURE-----
+
+wsG5BAEBCgBtBYJrECqKCRAHpIKRZNR6/kUUAAAAAAAcACBzYWx0QG5vdGF0aW9u
+cy5vcGVucGdwanMub3JnaH337/SwAlOpO7z73/Dp5McV1r/06sCI6qPOTYe3FNMW
+IQSDJbegHwuCJ63EWDMHpIKRZNR6/gAAP/UP/RH5eeK5WXE8vDMnFvxRyGQZKY8R
+yIHvqfwjZB4MQzqDd++jM/Jj0j5x/w3YVAFLdekF1pUa1tZloULPtVDcHonCrK5L
+lAOIs29BzqjreZYx9A+kA7sylWeXWSrzqjFsCHE9kDxesyOmKzeoGMOAhFAOwZC2
+8bzN10xziTc5HrrSWlzz5KTNZARNbo07yV7TbrqKXFN5/Fwaiap3hghhSvDmk25W
+lcmZOT7DpBXGHKjHu1WrKJ3YpeE8MVrCvLpcrsLSIKlGrSaktsa0O8BOMxauBtSY
+m2L0tR12xTkjARPbLVwO4CH+P3hGCSHv3H39h7VyZ4l01XfGCFaipWciC4sDuXff
+C6RNupzgaBcP3LOQByOmeJ4gYwIbCNXTwP2OUe3MoxyjSAnjVlOM23OhRw8/yqAT
+mA/4xiscJ4p6+IcojR23CKKyPq/0DGXeSwUE2QU0bB9mRnoTcLRwGv92wzeCuymZ
+1WOFpWc/Dc4IgEQJofb6iLGWD0u5/bRYb4dE3DrLk5xgSA6+8j+2zgqr9tEgLrYR
+YNBckBA++GQ6LGmbp5a50IaJL86zU1MHiWDeDXK00Q02de2khhxzuRGQMJo/HGP6
+7xK/H68y6ndEwy47wVpe0Q/xK4SI+cmlgZFm+e8yVG2VTzPUhUp55K2wBGv5ehRf
+XqINFHVeLS9g0j4o
+-----END PGP SIGNATURE-----
