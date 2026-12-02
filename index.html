@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>socket-io-server Helm repository</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; line-height: 1.5; }
+    pre { background: #0f1419; color: #e7ecf3; padding: 16px; border-radius: 8px; overflow: auto; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <h1>socket-io-server Helm repository</h1>
+  <p>Install the high-availability Socket.IO server chart from this GitHub Pages repo.</p>
+  <pre>helm repo add socket-io-server https://gergosofalvi.github.io/socket.io-Server/
+helm repo update
+helm install socketio socket-io-server/socket-io-server \
+  --namespace socketio \
+  --create-namespace</pre>
+  <p>Source: <a href="https://github.com/gergosofalvi/socket.io-Server">github.com/gergosofalvi/socket.io-Server</a></p>
+</body>
+</html>
