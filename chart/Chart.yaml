@@ -9,6 +9,7 @@ keywords:
   - websocket
   - realtime
   - redis
+kubeVersion: ">=1.25.0-0"
 home: https://github.com/gergosofalvi/socket.io-Server
 sources:
   - https://github.com/gergosofalvi/socket.io-Server
