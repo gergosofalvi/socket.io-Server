@@ -1,0 +1,25 @@
+apiVersion: v2
+name: socket-io-server
+description: High-availability Socket.IO server with Redis adapter
+type: application
+version: 1.0.0
+appVersion: "3.2.1"
+keywords:
+  - socket.io
+  - websocket
+  - realtime
+  - redis
+home: https://github.com/gergosofalvi/socket.io-Server
+sources:
+  - https://github.com/gergosofalvi/socket.io-Server
+icon: https://socket.io/images/logo.svg
+maintainers:
+  - name: gergosofalvi
+    email: hello@geri.app
+annotations:
+  artifacthub.io/license: MIT
+  artifacthub.io/links: |
+    - name: Source
+      url: https://github.com/gergosofalvi/socket.io-Server
+    - name: Docker image
+      url: https://github.com/gergosofalvi/socket.io-Server/pkgs/container/socket.io-server

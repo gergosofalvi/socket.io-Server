@@ -1,0 +1,50 @@
+Socket.IO server is installed.
+
+1. Auth token (generated on first install unless you set auth.token or existingSecret):
+
+   kubectl get secret -n {{ .Release.Namespace }} {{ include "socket-io-server.authSecretName" . }} \
+     -o jsonpath='{.data.{{ .Values.auth.existingSecretKey }}}' | base64 -d
+   echo
+
+2. Connection:
+
+{{- if .Values.ingress.enabled }}
+{{- range .Values.ingress.hosts }}
+
+   WebSocket / HTTP: http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- else if .Values.service.hostname }}
+
+   Hostname: {{ .Values.service.hostname }}:{{ .Values.service.port }}
+{{- else if eq .Values.service.type "LoadBalancer" }}
+
+   export SERVICE_IP=$(kubectl get svc -n {{ .Release.Namespace }} {{ include "socket-io-server.fullname" . }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+   echo "Socket.IO: http://$SERVICE_IP:{{ .Values.service.port }}"
+{{- else if eq .Values.service.type "NodePort" }}
+
+   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="ExternalIP")].address}')
+   export NODE_PORT=$(kubectl get svc -n {{ .Release.Namespace }} {{ include "socket-io-server.fullname" . }} -o jsonpath='{.spec.ports[?(@.name=="http")].nodePort}')
+   echo "Socket.IO: http://$NODE_IP:$NODE_PORT"
+{{- else }}
+
+   kubectl port-forward -n {{ .Release.Namespace }} svc/{{ include "socket-io-server.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+{{- end }}
+
+3. Publish a test event:
+
+   export TOKEN=$(kubectl get secret -n {{ .Release.Namespace }} {{ include "socket-io-server.authSecretName" . }} \
+     -o jsonpath='{.data.{{ .Values.auth.existingSecretKey }}}' | base64 -d)
+
+   curl -X POST http://127.0.0.1:{{ .Values.service.port }}/send-event \
+     -H "Authorization: Bearer $TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"channel":"test-channel","data":{"message":"Hello from Helm"}}'
+
+4. Health:
+
+   /health  — liveness
+   /ready   — Redis ping
+
+5. Logs:
+
+   kubectl logs -n {{ .Release.Namespace }} deploy/{{ include "socket-io-server.fullname" . }} -f

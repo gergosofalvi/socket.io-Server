@@ -1,0 +1,151 @@
+# Default values for socket-io-server
+replicaCount: 2
+
+image:
+  repository: ghcr.io/gergosofalvi/socket.io-server
+  pullPolicy: IfNotPresent
+  tag: "3.2.1"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Existing secret with AUTH_TOKEN and REDIS_PASSWORD (skips generated secret)
+existingSecret: ""
+
+auth:
+  # Empty: generated on first install and reused on upgrade
+  token: ""
+  existingSecret: ""
+  existingSecretKey: AUTH_TOKEN
+
+server:
+  port: 3155
+  nodeEnv: production
+  exceptSocketId: true
+  extraEnv: []
+
+# In-cluster Redis (same role as docker-compose redis)
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: 7-alpine
+    pullPolicy: IfNotPresent
+  auth:
+    # Empty: generated on first install and reused on upgrade
+    password: ""
+    existingSecret: ""
+    existingSecretPasswordKey: REDIS_PASSWORD
+  service:
+    port: 6379
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 1Gi
+    existingClaim: ""
+    annotations: {}
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+  podSecurityContext: {}
+  securityContext: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Used when redis.enabled is false
+externalRedis:
+  url: ""
+  password: ""
+  existingSecret: ""
+  existingSecretPasswordKey: REDIS_PASSWORD
+
+service:
+  type: ClusterIP
+  port: 3155
+  hostname: ""
+  loadBalancerIP: ""
+  annotations: {}
+  nodePort: null
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 10800
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+  hosts:
+    - host: socketio.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  # - secretName: socket-io-server-tls
+  #   hosts:
+  #     - socketio.example.com
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: null
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+# soft | hard | none — spread Socket.IO pods across nodes
+podAntiAffinity: soft
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}
+topologySpreadConstraints: []
+
+podSecurityContext: {}
+securityContext: {}
+
+serviceAccount:
+  create: false
+  automount: false
+  annotations: {}
+  name: ""
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 15
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /ready
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3

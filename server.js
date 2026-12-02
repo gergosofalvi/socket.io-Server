@@ -40,6 +40,20 @@ const subClient = pubClient.duplicate();
     });
 
     app.use(express.json());
+
+    app.get('/health', (_req, res) => {
+        res.status(200).json({ status: 'ok' });
+    });
+
+    app.get('/ready', async (_req, res) => {
+        try {
+            await pubClient.ping();
+            return res.status(200).json({ status: 'ok' });
+        } catch {
+            return res.status(503).json({ status: 'error', error: 'redis' });
+        }
+    });
+
     app.use(express.static(path.join(__dirname, 'test')));
 
     // Broadcast to a channel; optionally exclude a socket by id

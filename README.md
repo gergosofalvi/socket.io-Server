@@ -31,6 +31,7 @@ docker pull ghcr.io/gergosofalvi/socket.io-server:latest
 - **HTTP API**: Publish events to channels without a WebSocket client
 - **Browser test hub**: Open two clients from one page to verify HA and exclude behavior
 - **Docker ready**: Public image on GitHub Container Registry
+- **Helm chart**: Kubernetes install with Redis, HA replicas, Ingress, and generated secrets
 
 ## Docker image
 
@@ -71,6 +72,40 @@ Both instances share messages through Redis.
 ```bash
 docker compose -f docker-compose.dev.yml up --build
 ```
+
+## Kubernetes (Helm)
+
+Chart: [`chart/`](chart/). Default install is two Socket.IO replicas plus Redis, matching Compose HA.
+
+```bash
+helm install socketio ./chart \
+  --namespace socketio \
+  --create-namespace
+```
+
+Get the generated token, then port-forward:
+
+```bash
+kubectl get secret -n socketio socketio-socket-io-server \
+  -o jsonpath='{.data.AUTH_TOKEN}' | base64 -d; echo
+
+kubectl port-forward -n socketio svc/socketio-socket-io-server 3155:3155
+```
+
+Ingress example (WebSocket timeouts included by default):
+
+```yaml
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: socketio.core.placcon.com
+      paths:
+        - path: /
+          pathType: Prefix
+```
+
+Full values and external Redis: [`chart/README.md`](chart/README.md).
 
 ## Local development without Docker
 
@@ -173,6 +208,13 @@ Content-Type: application/json
 
 If `socketId` is missing or empty, the event is delivered to every socket in the channel. If set and `EXCEPT_SOCKET_ID` is enabled (default), the server uses `io.to(channel).except(socketId).emit(...)`. Set `EXCEPT_SOCKET_ID=false` to ignore `socketId` and always broadcast to everyone (original factory behavior).
 
+Health endpoints:
+
+| Path | Purpose |
+|------|---------|
+| `GET /health` | Liveness — process is up |
+| `GET /ready` | Readiness — Redis `PING` succeeds |
+
 ## Browser test hub
 
 With the server running, open:
@@ -219,6 +261,7 @@ socket.io-Server/
 ├── Dockerfile                # Production image
 ├── docker-compose.yml        # Pull public image + Redis + 2 instances
 ├── docker-compose.dev.yml    # Local build + Redis + 2 instances
+├── chart/                    # Helm chart (Socket.IO + Redis)
 ├── .github/workflows/        # CI/CD
 ├── test/
 │   ├── index.html            # Test hub (served at /)
